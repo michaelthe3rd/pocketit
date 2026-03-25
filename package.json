@@ -1,0 +1,40 @@
+{
+  "name": "pocketit",
+  "private": true,
+  "packageManager": "npm@10.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "db:push": "turbo run db:push --filter=@pocketit/db",
+    "db:studio": "turbo run db:studio --filter=@pocketit/db"
+  },
+  "devDependencies": {
+    "turbo": "latest"
+  },
+  "dependencies": {
+    "ajv": "^8.18.0",
+    "convex": "^1.33.1",
+    "expo-application": "~7.0.8",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "expo-auth-session": "~7.0.10",
+    "expo-constants": "~18.0.13",
+    "expo-crypto": "~15.0.8",
+    "expo-linking": "~8.0.11",
+    "expo-router": "~6.0.23",
+    "expo-web-browser": "~15.0.10",
+    "geist": "^1.7.0"
+  },
+  "overrides": {
+    "expo-application": "~7.0.8",
+    "expo-auth-session": "~7.0.10",
+    "expo-constants": "~18.0.13",
+    "expo-crypto": "~15.0.8",
+    "expo-linking": "~8.0.11",
+    "expo-web-browser": "~15.0.10"
+  }
+}

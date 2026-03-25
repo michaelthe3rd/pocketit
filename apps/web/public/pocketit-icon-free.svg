@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <g transform="translate(177, 60) scale(7.79)">
+    <!-- A — top stem, light grey -->
+    <circle cx="26" cy="26" r="18" fill="#b0b0bc" fill-opacity="0.75"/>
+    <!-- D — bottom foot, dark grey -->
+    <circle cx="26" cy="82" r="18" fill="#3f3f46" fill-opacity="0.75"/>
+    <!-- B — mid stem, medium grey -->
+    <circle cx="26" cy="54" r="18" fill="#68687a" fill-opacity="0.75"/>
+    <!-- C — bowl, most front -->
+    <circle cx="50" cy="36" r="28" fill="#787888" fill-opacity="0.84"/>
+  </g>
+</svg>

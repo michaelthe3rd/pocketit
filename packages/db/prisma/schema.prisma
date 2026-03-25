@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Plan {
+  FREE
+  PLUS
+  PRO
+  BUSINESS
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+}
+
+enum OnboardingStepKey {
+  SELECT_USER_TYPE
+  UPLOAD_FIRST_RECEIPT
+  SET_FIRST_CATEGORY
+  CONNECT_REFERRAL
+  COMPLETE_PROFILE
+}
+
+enum CreditSource {
+  MONTHLY_RESET
+  ONBOARDING_REWARD
+  REFERRAL_SENT
+  REFERRAL_RECEIVED
+  ADMIN_GRANT
+}
+
+enum ExportFormat {
+  CSV
+  PDF
+}
+
+model User {
+  id           String   @id @default(cuid())
+  clerkId      String   @unique
+  email        String   @unique
+  name         String?
+  avatarUrl    String?
+  userType     String?
+  referralCode String   @unique @default(cuid())
+  referredById String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  referredBy      User?            @relation("Referrals", fields: [referredById], references: [id])
+  referrals       User[]           @relation("Referrals")
+  subscription    Subscription?
+  scanCredits     ScanCredit[]
+  receipts        Receipt[]
+  categories      Category[]
+  onboardingSteps OnboardingStep[]
+  exportLogs      ExportLog[]
+  @@index([clerkId])
+}
+
+model Subscription {
+  id                   String             @id @default(cuid())
+  userId               String             @unique
+  stripeCustomerId     String             @unique
+  stripeSubscriptionId String?            @unique
+  stripePriceId        String?
+  plan                 Plan               @default(FREE)
+  status               SubscriptionStatus @default(ACTIVE)
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean            @default(false)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([stripeCustomerId])
+}
+
+model ScanCredit {
+  id        String       @id @default(cuid())
+  userId    String
+  delta     Int
+  source    CreditSource
+  note      String?
+  createdAt DateTime     @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([userId, createdAt])
+}
+
+model OnboardingStep {
+  id          String            @id @default(cuid())
+  userId      String
+  step        OnboardingStepKey
+  completedAt DateTime?
+  rewardGiven Boolean           @default(false)
+  createdAt   DateTime          @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, step])
+  @@index([userId])
+}
+
+model Category {
+  id              String   @id @default(cuid())
+  userId          String?
+  name            String
+  slug            String
+  color           String   @default("#6B7280")
+  icon            String?
+  isTaxDeductible Boolean  @default(false)
+  deductibleRate  Float    @default(0)
+  isSystem        Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  user     User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  receipts Receipt[]
+  @@unique([userId, slug])
+  @@index([userId])
+}
+
+model Receipt {
+  id            String   @id @default(cuid())
+  userId        String
+  categoryId    String?
+  merchant      String
+  amount        Decimal  @db.Decimal(10, 2)
+  currency      String   @default("USD")
+  date          DateTime
+  notes         String?
+  imageUrl      String?
+  imageKey      String?
+  ocrRawData    Json?
+  ocrConfidence Float?
+  tags          String[] @default([])
+  isDeductible  Boolean  @default(false)
+  taxYear       Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  @@index([userId])
+  @@index([userId, taxYear])
+  @@index([userId, categoryId])
+  @@index([userId, date])
+  @@index([userId, isDeductible])
+}
+
+model ExportLog {
+  id        String       @id @default(cuid())
+  userId    String
+  format    ExportFormat
+  filters   Json?
+  rowCount  Int
+  createdAt DateTime     @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
